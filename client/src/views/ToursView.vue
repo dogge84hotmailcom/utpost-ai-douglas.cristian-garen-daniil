@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
 import { useQuery } from '@urql/vue'
 import { graphql } from '../gql'
 import { formatKm } from '../lib/tours'
@@ -28,16 +27,6 @@ const ToursDocument = graphql(/* GraphQL */ `
 `)
 
 const { data, fetching, error } = useQuery({ query: ToursDocument })
-
-// Klick på rubriken Längd sorterar listan, längst först.
-const sortByLength = ref(false)
-const tours = computed(() => {
-  const list = data.value?.tours ?? []
-  return sortByLength.value ? list.sort((a, b) => b.distanceM - a.distanceM) : list
-})
-
-// Summan av alla turer i listan, i kilometer.
-const totalKm = computed(() => tours.value.reduce((sum, t) => sum + t.distanceM, 0) / 1000)
 </script>
 
 <template>
@@ -51,12 +40,12 @@ const totalKm = computed(() => tours.value.reduce((sum, t) => sum + t.distanceM,
           <th>Tur</th>
           <th>Av</th>
           <th>Guide</th>
-          <th class="sortable" @click="sortByLength = !sortByLength">Längd</th>
+          <th>Längd</th>
           <th>Bilder</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="t in tours" :key="t.id">
+        <tr v-for="t in data.tours" :key="t.id">
           <td>
             <RouterLink :to="`/turer/${t.id}`">{{ t.title }}</RouterLink>
           </td>
@@ -66,13 +55,6 @@ const totalKm = computed(() => tours.value.reduce((sum, t) => sum + t.distanceM,
           <td>{{ t.photos.length }}</td>
         </tr>
       </tbody>
-      <tfoot>
-        <tr>
-          <td colspan="3">Totalt {{ tours.length }} turer</td>
-          <td>{{ formatKm(totalKm) }}</td>
-          <td></td>
-        </tr>
-      </tfoot>
     </table>
   </div>
 </template>
@@ -94,13 +76,5 @@ const totalKm = computed(() => tours.value.reduce((sum, t) => sum + t.distanceM,
 .tours td {
   padding: 8px 10px;
   border-bottom: 1px solid #eee;
-}
-.tours .sortable {
-  cursor: pointer;
-  text-decoration: underline;
-}
-.tours tfoot td {
-  padding: 8px 10px;
-  font-weight: bold;
 }
 </style>
