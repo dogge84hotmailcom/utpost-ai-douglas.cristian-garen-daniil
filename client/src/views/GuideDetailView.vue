@@ -42,6 +42,15 @@ const route = useRoute()
 // Variablerna är reaktiva: byter adressen slug kör urql frågan igen (eller svarar ur cachen).
 const variables = computed(() => ({ slug: route.params.slug as string }))
 const { data, fetching, error } = useQuery({ query: GuideDocument, variables })
+
+const difficulty = computed(() =>
+  data.value?.guide ? formatDifficulty(data.value.guide.difficulty) : '',
+)
+const duration = computed(() =>
+  data.value?.guide
+    ? formatDuration(walkingMinutes(data.value.guide.lengthKm, difficulty.value))
+    : '',
+)
 </script>
 
 <template>
@@ -60,9 +69,7 @@ const { data, fetching, error } = useQuery({ query: GuideDocument, variables })
     />
     <h1>{{ data.guide.title }}</h1>
     <p class="muted">
-      {{ data.guide.region }} · {{ formatDifficulty(data.guide.difficulty) }} ·
-      {{ data.guide.lengthKm }} km · ca
-      {{ formatDuration(walkingMinutes(data.guide.lengthKm, data.guide.difficulty)) }}
+      {{ data.guide.region }} · {{ difficulty }} · {{ data.guide.lengthKm }} km · ca {{ duration }}
     </p>
     <!-- M9: notiserna för den här guiden kommer ur CMS:et, som data. Jämför med raden under. -->
     <NoticeList :notices="data.guide.notices" />
